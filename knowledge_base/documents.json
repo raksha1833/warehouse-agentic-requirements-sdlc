@@ -1,0 +1,115 @@
+{
+  "disclaimer": "Entries under type 'standard' are original, plain-English SUMMARIES of general quality-management concepts, written for this prototype. They are NOT the official ISO/RoHS text, which is copyrighted and must be licensed separately for a real deployment. Entries under type 'sdlc_guidance' are general, well-known software engineering methodology principles.",
+  "documents": [
+    {
+      "id": "STD-TRACE-01",
+      "type": "standard",
+      "title": "Traceability of products and records",
+      "text": "When traceability is required for a product or process, the organization should be able to identify and track the status of outputs at each stage of production, including identification such as batch or lot numbers, and retain records that make this trail retrievable when needed.",
+      "source": "Illustrative summary of general quality-management traceability practice (not official ISO text)",
+      "jurisdiction": "International (quality management context)",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Manufacturing production and inventory-record requirements"
+    },
+    {
+      "id": "STD-RECORDS-01",
+      "type": "standard",
+      "title": "Control of documented information and records",
+      "text": "Records created to demonstrate that a process was carried out correctly should be protected from unauthorized alteration, kept legible and identifiable, and retained for a defined period appropriate to their purpose.",
+      "source": "Illustrative summary of general quality-management documentation practice (not official ISO text)",
+      "jurisdiction": "International",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Audit trail and record-keeping requirements"
+    },
+    {
+      "id": "STD-EQUIP-01",
+      "type": "standard",
+      "title": "Monitoring and measuring equipment",
+      "text": "Equipment used to verify product conformity, such as barcode scanners or sensors, should be calibrated or verified at planned intervals, and its calibration status should be identifiable to those using it.",
+      "source": "Illustrative summary of general quality-management equipment-control practice (not official ISO text)",
+      "jurisdiction": "International",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Barcode scanners, sensors, and measuring devices on the warehouse/production floor"
+    },
+    {
+      "id": "STD-CORRECT-01",
+      "type": "standard",
+      "title": "Nonconformity and corrective action",
+      "text": "When a product, process, or output does not meet requirements, the organization should react to control and correct it, evaluate the cause, and take action to prevent recurrence, keeping a record of the nonconformity and the action taken.",
+      "source": "Illustrative summary of general quality-management nonconformity practice (not official ISO text)",
+      "jurisdiction": "International",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Handling of stock discrepancies, defective items, or failed scans"
+    },
+    {
+      "id": "STD-SUPPLIER-01",
+      "type": "standard",
+      "title": "Control of externally provided products and services",
+      "text": "The organization should evaluate and select suppliers based on their ability to meet requirements, and should define the controls applied to externally supplied products, processes, or services.",
+      "source": "Illustrative summary of general quality-management supplier-control practice (not official ISO text)",
+      "jurisdiction": "International",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Supplier and vendor management modules"
+    },
+    {
+      "id": "STD-HAZSUB-01",
+      "type": "standard",
+      "title": "Restriction of hazardous substances (illustrative)",
+      "text": "Products, especially electronic or electrical components, should avoid or limit specified hazardous substances above defined thresholds, and this compliance status should be recorded and traceable through the supply chain.",
+      "source": "Illustrative summary of general hazardous-substance restriction practice, e.g. RoHS-style regulation (not official regulatory text)",
+      "jurisdiction": "Applicable where electronic/electrical goods are manufactured or exported",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "Electronics/component manufacturing sub-sector"
+    },
+    {
+      "id": "SDLC-GUIDE-STABLE",
+      "type": "sdlc_guidance",
+      "title": "Stable requirements favor Waterfall",
+      "text": "When requirements are well understood, unlikely to change, and extensive upfront approval is expected before development begins, a linear Waterfall approach is generally suitable because it minimizes rework from changing scope.",
+      "source": "General software engineering methodology guidance",
+      "jurisdiction": "N/A",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "SDLC selection - stable, low-change projects"
+    },
+    {
+      "id": "SDLC-GUIDE-SAFETY",
+      "type": "sdlc_guidance",
+      "title": "Safety-critical systems favor V-Model",
+      "text": "When a system requires strict verification and validation at every stage, particularly where failure has safety consequences, a V-Model approach is generally suitable because each development phase is paired with a corresponding testing phase.",
+      "source": "General software engineering methodology guidance",
+      "jurisdiction": "N/A",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "SDLC selection - safety-critical or high-verification projects"
+    },
+    {
+      "id": "SDLC-GUIDE-CHANGE",
+      "type": "sdlc_guidance",
+      "title": "Frequently changing requirements favor Agile",
+      "text": "When requirements are expected to evolve based on user feedback, and stakeholders are available for frequent iteration, an Agile approach is generally suitable because it allows incremental delivery and adaptation.",
+      "source": "General software engineering methodology guidance",
+      "jurisdiction": "N/A",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "SDLC selection - evolving, iterative projects"
+    },
+    {
+      "id": "SDLC-GUIDE-REGULATED",
+      "type": "sdlc_guidance",
+      "title": "High regulation with evolving requirements favors a hybrid approach",
+      "text": "When a project must satisfy significant regulatory or standards obligations but also expects its requirements to evolve, a hybrid approach combining Agile iteration with DevSecOps or V-Model style verification gates is generally suitable, balancing adaptability with rigorous compliance checkpoints.",
+      "source": "General software engineering methodology guidance",
+      "jurisdiction": "N/A",
+      "version": "1.0",
+      "effective_date": "2024-01-01",
+      "applicability": "SDLC selection - regulated and evolving projects"
+    }
+  ]
+}
