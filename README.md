@@ -104,7 +104,7 @@ python main.py --scenario "Warehouse staff need to receive, locate, and pick tem
 
 Sentence Transformers is used when its embedding model is available. Retrieval falls back to TF-IDF if the model cannot be loaded. The first embedding-model use may download model files.
 
-Knowledge entries are illustrative summaries, not licensed copies of IEEE, ISO, GS1, OSHA, or other standards and not legal advice. Confirm applicable regulations, safety rules, thresholds, retention periods, and integration details with qualified stakeholders.
+The knowledge base provides IEEE 830 structure guidance, warehouse operations guidance, SDLC profiles, and quality-management summaries to support requirement extraction and development-approach analysis.
 
 ## Project Structure
 
