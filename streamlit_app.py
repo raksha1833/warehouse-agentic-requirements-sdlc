@@ -8,6 +8,7 @@ from src.agents.sdlc_agent import SDLCAgent
 from src.document_generator import DocumentGenerator
 from src.llm_client import LLMClient
 from src.orchestrator import Orchestrator
+from src.privacy_guard import PrivacyGuard
 from src.retrieval import KnowledgeBase
 
 st.set_page_config(page_title="Warehouse SRS & SDLC Studio", page_icon="📦", layout="wide")
@@ -25,7 +26,7 @@ if st.button("Generate IEEE 830 SRS (.docx)", type="primary", use_container_widt
     if not st.session_state.get("scenario", "").strip():
         st.error("Enter a scenario or interview answers first.")
     else:
-        for key in ("srs", "docx_bytes", "requirement_evidence", "sdlc"):
+        for key in ("srs", "docx_bytes", "requirement_evidence", "sdlc", "privacy_report"):
             st.session_state.pop(key, None)
         try:
             with st.spinner("Generating the SRS..."):
@@ -42,11 +43,13 @@ if st.button("Generate IEEE 830 SRS (.docx)", type="primary", use_container_widt
                 st.session_state.srs = first["srs"]
                 st.session_state.requirement_evidence = first["evidence_used"]
                 st.session_state.docx_bytes = docx_bytes
+                st.session_state.privacy_report = first["privacy_report"]
             st.success("IEEE 830 SRS generated.")
         except Exception as exc:
             st.error(f"SRS generation failed: {exc}")
 
 if st.session_state.get("srs"):
+    st.caption(PrivacyGuard.describe_report(st.session_state.get("privacy_report", {})))
     left, right = st.columns([1, 1])
     with left:
         st.subheader("SRS preview")
@@ -64,6 +67,8 @@ if st.session_state.get("srs"):
                 llm = LLMClient(provider)
                 kb = KnowledgeBase("knowledge_base/documents.json")
                 out = SDLCAgent(llm, kb).run(st.session_state.srs)
+                st.session_state.privacy_report = PrivacyGuard.merge_reports(
+                    st.session_state.get("privacy_report", {}), out.get("privacy_report", {}))
                 rec = out["recommendation"]
                 result = {"srs": st.session_state.srs, "requirements": [], "sdlc_recommendation": {
                     "factors": rec.factors.__dict__, "ranked_options": [o.__dict__ for o in rec.ranked_options],

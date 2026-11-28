@@ -4,6 +4,7 @@ import re
 from dataclasses import asdict
 
 from ..llm_client import LLMClient
+from ..privacy_guard import PrivacyGuard
 from ..retrieval import KnowledgeBase
 from ..schemas import Requirement, SRSResult
 
@@ -15,15 +16,18 @@ class RequirementAgent:
     def __init__(self, llm_client=None, knowledge_base=None):
         self.llm = llm_client or LLMClient()
         self.kb = knowledge_base
+        self.privacy_guard = PrivacyGuard()
 
     def run(self, scenario: str) -> dict:
+        safe_scenario, input_privacy = self.privacy_guard.redact_text(scenario)
         evidence = []
         if self.kb:
-            evidence = (self.kb.retrieve(scenario, top_k=3, doc_type="ieee830_template", min_score=-1.0) +
-                        self.kb.retrieve(scenario, top_k=5, doc_type="warehouse_domain", min_score=-1.0))
+            evidence = (self.kb.retrieve(safe_scenario, top_k=3, doc_type="ieee830_template", min_score=-1.0) +
+                        self.kb.retrieve(safe_scenario, top_k=5, doc_type="warehouse_domain", min_score=-1.0))
         evidence_text = "\n".join(f"[{d['id']}] {d['title']}: {d['text']}" for d in evidence)
-        user_prompt = f"Input material:\n{scenario}\n\nEvidence:\n{evidence_text}"
+        user_prompt = f"Input material:\n{safe_scenario}\n\nEvidence:\n{evidence_text}"
         raw = self.llm.complete(SYSTEM_PROMPT, user_prompt)
+        llm_privacy_reports = [getattr(self.llm, "last_privacy_report", {})]
         try:
             data = self._parse(raw)
         except (json.JSONDecodeError, TypeError, ValueError):
@@ -31,6 +35,7 @@ class RequirementAgent:
             # arbitrary broken JSON, which could silently change requirements.
             strict_prompt = SYSTEM_PROMPT + "\n\nYour previous response was not valid JSON. Regenerate the complete answer from the supplied input. Return one complete JSON object only; use double quotes for every property name and string, escape embedded quotes, and do not truncate the response."
             retry = self.llm.complete(strict_prompt, user_prompt)
+            llm_privacy_reports.append(getattr(self.llm, "last_privacy_report", {}))
             try:
                 data = self._parse(retry)
             except (json.JSONDecodeError, TypeError, ValueError) as exc:
@@ -38,7 +43,8 @@ class RequirementAgent:
                     "The selected language model returned invalid JSON twice. No SRS was generated. "
                     "Retry once, shorten the scenario, or switch the model provider."
                 ) from exc
-        data = self._complete_from_source(data, scenario, evidence)
+        data, output_privacy = self.privacy_guard.redact_structure(data)
+        data = self._complete_from_source(data, safe_scenario, evidence)
         # Backward-compatible with older/mock LLM responses that only return requirements.
         reqs = data.get("functional_requirements", []) + data.get("non_functional_requirements", [])
         if not reqs:
@@ -54,12 +60,14 @@ class RequirementAgent:
                 citation=item.get("citation", "none"), confidence=confidence,
                 needs_review=bool(item.get("needs_review", True)) or confidence < 60))
         data.setdefault("purpose", "Specify the warehouse/inventory management capabilities described by the input.")
-        data.setdefault("scope", scenario)
+        data.setdefault("scope", safe_scenario)
         data.setdefault("missing_information", [])
         data["functional_requirements"] = [asdict(r) for r in normalized if r.category == "Functional"]
         data["non_functional_requirements"] = [asdict(r) for r in normalized if r.category != "Functional"]
         srs = SRSResult(**{k: v for k, v in data.items() if k in SRSResult.__dataclass_fields__})
-        return {"srs": asdict(srs), "requirements": normalized, "evidence_used": evidence}
+        privacy_report = self.privacy_guard.merge_reports(input_privacy, output_privacy, *llm_privacy_reports)
+        return {"scenario": safe_scenario, "srs": asdict(srs), "requirements": normalized,
+                "evidence_used": evidence, "privacy_report": privacy_report}
 
     @staticmethod
     def _confidence(value):

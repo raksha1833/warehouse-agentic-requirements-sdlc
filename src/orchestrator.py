@@ -3,6 +3,7 @@ from dataclasses import asdict
 from .agents.requirement_agent import RequirementAgent
 from .agents.sdlc_agent import SDLCAgent
 from .llm_client import LLMClient
+from .privacy_guard import PrivacyGuard
 from .retrieval import KnowledgeBase
 
 
@@ -17,8 +18,9 @@ class Orchestrator:
         first = self.requirement_agent.run(scenario)
         second = self.sdlc_agent.run(first["srs"])
         rec = second["recommendation"]
-        result = {"scenario": scenario, "srs": first["srs"], "requirements": [asdict(r) for r in first["requirements"]],
+        result = {"scenario": first.get("scenario", scenario), "srs": first["srs"], "requirements": [asdict(r) for r in first["requirements"]],
                  "requirement_evidence_used": first["evidence_used"],
+                 "privacy_report": PrivacyGuard.merge_reports(first.get("privacy_report", {}), second.get("privacy_report", {})),
                  "sdlc_recommendation": {"factors": asdict(rec.factors), "ranked_options": [asdict(o) for o in rec.ranked_options],
                     "justification": rec.justification, "phases": rec.phases, "advantages": rec.advantages,
                     "disadvantages": rec.disadvantages, "alternatives": rec.alternatives,

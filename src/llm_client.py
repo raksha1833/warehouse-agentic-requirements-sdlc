@@ -1,19 +1,26 @@
 """LLM access with an Anthropic provider and a transparent offline heuristic."""
 import json
 from . import config
+from .privacy_guard import PrivacyGuard
 
 
 class LLMClient:
     def __init__(self, provider=None):
         self.provider = provider or config.LLM_PROVIDER
+        self.privacy_guard = PrivacyGuard()
+        self.last_privacy_report = {}
 
     def complete(self, system_prompt, user_prompt):
+        # This is the final safety boundary shared by every model provider.
+        safe_system, system_report = self.privacy_guard.redact_text(system_prompt)
+        safe_user, user_report = self.privacy_guard.redact_text(user_prompt)
+        self.last_privacy_report = self.privacy_guard.merge_reports(system_report, user_report)
         if self.provider == "anthropic":
-            return self._call_anthropic(system_prompt, user_prompt)
+            return self._call_anthropic(safe_system, safe_user)
         if self.provider == "gemini":
-            return self._call_gemini(system_prompt, user_prompt)
+            return self._call_gemini(safe_system, safe_user)
         if self.provider == "mock":
-            return self._call_mock(system_prompt, user_prompt)
+            return self._call_mock(safe_system, safe_user)
         raise ValueError(f"Unknown LLM provider: {self.provider!r} (expected 'anthropic' or 'mock')")
 
     def _call_anthropic(self, system_prompt, user_prompt):
