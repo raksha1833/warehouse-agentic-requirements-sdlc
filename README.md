@@ -121,6 +121,3 @@ knowledge_base/documents.json    Retrieval corpus
 output/                          Generated artifacts (excluded from Git)
 ```
 
-## Scope and Privacy
-
-This is a prototype. It does not include interactive stakeholder interviews, user authentication, approval workflows, automatic PII masking, persistent audit logging, or a standalone risk-register artifact. In Gemini or Anthropic mode, scenario/SRS content is sent to the selected provider. Avoid submitting confidential data unless that use is approved by your organization.
