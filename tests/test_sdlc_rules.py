@@ -26,10 +26,10 @@ class TestSDLCRules(unittest.TestCase):
         options = score_sdlc_options(factors)
         self.assertEqual(options[0].name, "V-Model")
 
-    def test_frequent_change_favors_agile(self):
+    def test_frequent_change_favors_agile_scrum(self):
         factors = SDLCFactors("volatile", "low", "low", "high", False)
         options = score_sdlc_options(factors)
-        self.assertEqual(options[0].name, "Agile")
+        self.assertEqual(options[0].name, "Agile Scrum")
 
 
 if __name__ == "__main__":

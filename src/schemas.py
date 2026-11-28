@@ -1,7 +1,4 @@
-"""
-Plain dataclasses describing the shapes agents pass to each other.
-Kept dependency-free (no pydantic) so the project has minimal install requirements.
-"""
+"""Shared data structures for IEEE 830 SRS generation and SDLC evaluation."""
 from dataclasses import dataclass, field
 
 
@@ -9,28 +6,48 @@ from dataclasses import dataclass, field
 class Requirement:
     id: str
     statement: str
-    category: str              # "Functional" or "Non-Functional"
-    subtype: str = ""           # e.g. "Performance", "Security", "Reliability" (non-functional only)
-    citation: str = "none"      # knowledge-base document id that justifies this requirement, or "none"
-    confidence: int = 100       # 0-100, how confident the agent is in this requirement
-    needs_review: bool = False  # True if confidence is low or grounding is missing/weak
-    approval_status: str = "pending"  # "pending" | "approved" | "modified" | "rejected" | "auto-approved (non-interactive run)"
+    category: str
+    subtype: str = ""
+    citation: str = "none"
+    confidence: int = 80
+    needs_review: bool = False
+
+
+@dataclass
+class SRSResult:
+    purpose: str = ""
+    scope: str = ""
+    definitions: list[str] = field(default_factory=list)
+    references: list[str] = field(default_factory=list)
+    product_perspective: str = ""
+    product_functions: list[str] = field(default_factory=list)
+    user_roles: list[dict] = field(default_factory=list)
+    constraints: list[dict] = field(default_factory=list)
+    assumptions_and_dependencies: list[str] = field(default_factory=list)
+    apportioning_of_requirements: list[str] = field(default_factory=list)
+    external_interfaces: dict = field(default_factory=dict)
+    functional_requirements: list[dict] = field(default_factory=list)
+    non_functional_requirements: list[dict] = field(default_factory=list)
+    logical_database_requirements: list[str] = field(default_factory=list)
+    design_constraints: list[str] = field(default_factory=list)
+    appendices: list[str] = field(default_factory=list)
+    missing_information: list[str] = field(default_factory=list)
 
 
 @dataclass
 class SDLCFactors:
-    requirement_stability: str    # "stable" | "moderate" | "volatile"
-    regulatory_criticality: str    # "low" | "moderate" | "high"
-    complexity: str                # "low" | "moderate" | "high"
-    frequency_of_change: str       # "low" | "moderate" | "high"
-    safety_critical: bool
-    notes: str = ""                 # free-text reasoning, for human readers only - not used by the rules engine
+    requirement_stability: str = "moderate"
+    regulatory_criticality: str = "moderate"
+    complexity: str = "moderate"
+    frequency_of_change: str = "moderate"
+    safety_critical: bool = False
+    notes: str = ""
 
 
 @dataclass
 class SDLCOption:
     name: str
-    confidence: int              # 0-100
+    confidence: int
 
 
 @dataclass
@@ -38,39 +55,9 @@ class SDLCRecommendation:
     factors: SDLCFactors
     ranked_options: list[SDLCOption]
     justification: str
-    grounding_evidence: list[str] = field(default_factory=list)  # knowledge-base doc ids used
-    approval_status: str = "pending"  # "pending" | "approved" | "rejected" | "auto-approved (non-interactive run)"
-    approved_option: str = ""          # SDLC name the human actually approved, once decided
-
-
-@dataclass
-class ApprovalDecision:
-    target_id: str          # requirement id, or "SDLC" for the SDLC recommendation
-    decision: str             # "approved" | "rejected" | "modified" | "skipped" | "auto-approved (non-interactive run)"
-    modified_value: str = ""  # new statement text (requirement) or chosen SDLC name, if applicable
-    approver: str = ""         # who made this decision (or "system (auto-approved)" for non-interactive runs)
-    timestamp: str = ""         # ISO-8601 timestamp of when the decision was made
-
-
-@dataclass
-class QualityCheckResult:
-    requirement_id: str
-    issues: list[str] = field(default_factory=list)  # e.g. ["ambiguity", "untestable"]
-    status: str = "pass"                               # "pass" or "needs_clarification"
-
-
-@dataclass
-class ClarificationQuestion:
-    requirement_id: str
-    question: str
-
-
-@dataclass
-class ComplianceMapping:
-    requirement_id: str
-    applicable_standard: str        # knowledge-base doc id, or "none"
-    required_control: str
-    evidence: str
-    gap: str                        # description of the gap, or "none"
-    approval_checkpoint_needed: bool
-    retention_obligation: str        # phrase, or "none"
+    phases: list[dict] = field(default_factory=list)
+    advantages: list[str] = field(default_factory=list)
+    disadvantages: list[dict] = field(default_factory=list)
+    alternatives: list[dict] = field(default_factory=list)
+    missing_information: list[str] = field(default_factory=list)
+    grounding_evidence: list[str] = field(default_factory=list)

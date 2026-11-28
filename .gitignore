@@ -1,8 +1,19 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python environments and caches
 .venv/
 venv/
 __pycache__/
-*.pyc
-.env
-.DS_Store
-*.db
-*.sqlite
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Generated outputs and local model/cache data
+output/*
+!output/.gitkeep
+.cache/
+chroma_db/

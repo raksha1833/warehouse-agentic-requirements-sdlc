@@ -1,77 +1,42 @@
-"""
-Coordinator: runs the agent pipeline in sequence and packages the combined
-result.
-
-Pipeline order:
-  1. RequirementAgent      - identify requirements for the scenario (grounded)
-  2. QualityCheckAgent      - flag ambiguous/incomplete/untestable requirements
-  3. ClarificationAgent     - generate follow-up questions for flagged ones
-  4. ComplianceAgent        - map requirements to standards, gaps, obligations
-  5. SDLCAgent              - recommend an SDLC model (factors + rules + justification)
-  6. ApprovalManager        - human approves/rejects/modifies before anything is final
-
-This is a minimal stand-in for the full "Coordinator agent" described in the
-project's multi-agent architecture (step 4).
-"""
+"""Two-agent flow: RequirementAgent -> IEEE 830 SRS -> SDLCAgent."""
 from dataclasses import asdict
-
-from .agents.clarification_agent import ClarificationAgent
-from .agents.compliance_agent import ComplianceAgent
-from .agents.quality_agent import QualityCheckAgent
 from .agents.requirement_agent import RequirementAgent
 from .agents.sdlc_agent import SDLCAgent
-from .approval import ApprovalManager
 from .llm_client import LLMClient
 from .retrieval import KnowledgeBase
 
 
 class Orchestrator:
-    def __init__(
-        self,
-        provider: str | None = None,
-        kb_path: str = "knowledge_base/documents.json",
-        interactive_approval: bool = True,
-    ):
+    def __init__(self, provider=None, kb_path="knowledge_base/documents.json", interactive_approval=False):
         llm = LLMClient(provider)
-        knowledge_base = KnowledgeBase(kb_path)
-
-        self.requirement_agent = RequirementAgent(llm, knowledge_base)
-        self.quality_agent = QualityCheckAgent(llm)
-        self.clarification_agent = ClarificationAgent(llm)
-        self.compliance_agent = ComplianceAgent(llm, knowledge_base)
-        self.sdlc_agent = SDLCAgent(llm, knowledge_base)
-        self.approval_manager = ApprovalManager(interactive=interactive_approval)
+        kb = KnowledgeBase(kb_path)
+        self.requirement_agent = RequirementAgent(llm, kb)
+        self.sdlc_agent = SDLCAgent(llm, kb)
 
     def run(self, scenario: str) -> dict:
-        req_result = self.requirement_agent.run(scenario)
-        requirements = req_result["requirements"]
+        first = self.requirement_agent.run(scenario)
+        second = self.sdlc_agent.run(first["srs"])
+        rec = second["recommendation"]
+        result = {"scenario": scenario, "srs": first["srs"], "requirements": [asdict(r) for r in first["requirements"]],
+                 "requirement_evidence_used": first["evidence_used"],
+                 "sdlc_recommendation": {"factors": asdict(rec.factors), "ranked_options": [asdict(o) for o in rec.ranked_options],
+                    "justification": rec.justification, "phases": rec.phases, "advantages": rec.advantages,
+                    "disadvantages": rec.disadvantages, "alternatives": rec.alternatives,
+                    "missing_information": rec.missing_information, "grounding_evidence": rec.grounding_evidence},
+                 "sdlc_evidence_used": second["evidence_used"]}
+        result["sdlc_markdown"] = self._sdlc_markdown(result["sdlc_recommendation"])
+        return result
 
-        quality_results = self.quality_agent.run(requirements)
-        clarification_questions = self.clarification_agent.run(requirements, quality_results)
-        compliance_mappings = self.compliance_agent.run(requirements)
-
-        sdlc_result = self.sdlc_agent.run(requirements)
-        recommendation = sdlc_result["recommendation"]
-
-        # Human-in-the-loop gate: nothing above is final until this point.
-        requirements, requirement_decisions = self.approval_manager.review_requirements(requirements)
-        recommendation, sdlc_decision = self.approval_manager.review_sdlc(recommendation)
-
-        return {
-            "scenario": scenario,
-            "requirements": [asdict(r) for r in requirements],
-            "requirement_evidence_used": req_result["evidence_used"],
-            "quality_check_results": [asdict(q) for q in quality_results],
-            "clarification_questions": [asdict(c) for c in clarification_questions],
-            "compliance_mappings": [asdict(c) for c in compliance_mappings],
-            "sdlc_recommendation": {
-                "factors": asdict(recommendation.factors),
-                "ranked_options": [asdict(o) for o in recommendation.ranked_options],
-                "justification": recommendation.justification,
-                "grounding_evidence": recommendation.grounding_evidence,
-                "approval_status": recommendation.approval_status,
-                "approved_option": recommendation.approved_option,
-            },
-            "sdlc_evidence_used": sdlc_result["evidence_used"],
-            "approval_decisions": [asdict(d) for d in requirement_decisions] + [asdict(sdlc_decision)],
-        }
+    @staticmethod
+    def _sdlc_markdown(r):
+        out = ["# Development Approach Recommendation", "", "## 1. Recommended Development Approach", ""]
+        out += [f"- **{x['name']}** — {x['confidence']}% fit" for x in r["ranked_options"]]
+        out += ["", "## 2. Reasons / Justification", "", r["justification"], "", "## 3. SDLC Phases", ""]
+        out += [f"{i}. **{p['phase']}** — {p['activities']} Deliverable: {p['deliverable']}. Gate: {p['gate']}." for i,p in enumerate(r["phases"],1)]
+        out += ["", "## 4. Advantages", ""] + [f"- {x}" for x in r["advantages"]]
+        out += ["", "## 5. Disadvantages / Risks", ""] + [f"- **Risk:** {x['risk']} **Mitigation:** {x['mitigation']}" for x in r["disadvantages"]]
+        out += ["", "## 6. Alternatives Considered & Missing Information", ""]
+        out += [f"- **{x['name']} ({x['fit_percent']}%)**: {x['why_lower']}" for x in r["alternatives"]]
+        out += ["", "Missing information:"] + [f"- {x}" for x in r["missing_information"]]
+        out += ["", f"Evidence: {', '.join(r['grounding_evidence']) or 'None retrieved'}"]
+        return "\n".join(out)

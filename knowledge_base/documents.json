@@ -1,115 +1,20 @@
 {
-  "disclaimer": "Entries under type 'standard' are original, plain-English SUMMARIES of general quality-management concepts, written for this prototype. They are NOT the official ISO/RoHS text, which is copyrighted and must be licensed separately for a real deployment. Entries under type 'sdlc_guidance' are general, well-known software engineering methodology principles.",
+  "disclaimer": "IEEE 830-1998 and warehouse/safety materials here are structured guidance and summaries, not licensed standards or legal advice. Validate applicable local regulations, GS1 specifications, and organizational policies with qualified stakeholders.",
   "documents": [
-    {
-      "id": "STD-TRACE-01",
-      "type": "standard",
-      "title": "Traceability of products and records",
-      "text": "When traceability is required for a product or process, the organization should be able to identify and track the status of outputs at each stage of production, including identification such as batch or lot numbers, and retain records that make this trail retrievable when needed.",
-      "source": "Illustrative summary of general quality-management traceability practice (not official ISO text)",
-      "jurisdiction": "International (quality management context)",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Manufacturing production and inventory-record requirements"
-    },
-    {
-      "id": "STD-RECORDS-01",
-      "type": "standard",
-      "title": "Control of documented information and records",
-      "text": "Records created to demonstrate that a process was carried out correctly should be protected from unauthorized alteration, kept legible and identifiable, and retained for a defined period appropriate to their purpose.",
-      "source": "Illustrative summary of general quality-management documentation practice (not official ISO text)",
-      "jurisdiction": "International",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Audit trail and record-keeping requirements"
-    },
-    {
-      "id": "STD-EQUIP-01",
-      "type": "standard",
-      "title": "Monitoring and measuring equipment",
-      "text": "Equipment used to verify product conformity, such as barcode scanners or sensors, should be calibrated or verified at planned intervals, and its calibration status should be identifiable to those using it.",
-      "source": "Illustrative summary of general quality-management equipment-control practice (not official ISO text)",
-      "jurisdiction": "International",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Barcode scanners, sensors, and measuring devices on the warehouse/production floor"
-    },
-    {
-      "id": "STD-CORRECT-01",
-      "type": "standard",
-      "title": "Nonconformity and corrective action",
-      "text": "When a product, process, or output does not meet requirements, the organization should react to control and correct it, evaluate the cause, and take action to prevent recurrence, keeping a record of the nonconformity and the action taken.",
-      "source": "Illustrative summary of general quality-management nonconformity practice (not official ISO text)",
-      "jurisdiction": "International",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Handling of stock discrepancies, defective items, or failed scans"
-    },
-    {
-      "id": "STD-SUPPLIER-01",
-      "type": "standard",
-      "title": "Control of externally provided products and services",
-      "text": "The organization should evaluate and select suppliers based on their ability to meet requirements, and should define the controls applied to externally supplied products, processes, or services.",
-      "source": "Illustrative summary of general quality-management supplier-control practice (not official ISO text)",
-      "jurisdiction": "International",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Supplier and vendor management modules"
-    },
-    {
-      "id": "STD-HAZSUB-01",
-      "type": "standard",
-      "title": "Restriction of hazardous substances (illustrative)",
-      "text": "Products, especially electronic or electrical components, should avoid or limit specified hazardous substances above defined thresholds, and this compliance status should be recorded and traceable through the supply chain.",
-      "source": "Illustrative summary of general hazardous-substance restriction practice, e.g. RoHS-style regulation (not official regulatory text)",
-      "jurisdiction": "Applicable where electronic/electrical goods are manufactured or exported",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "Electronics/component manufacturing sub-sector"
-    },
-    {
-      "id": "SDLC-GUIDE-STABLE",
-      "type": "sdlc_guidance",
-      "title": "Stable requirements favor Waterfall",
-      "text": "When requirements are well understood, unlikely to change, and extensive upfront approval is expected before development begins, a linear Waterfall approach is generally suitable because it minimizes rework from changing scope.",
-      "source": "General software engineering methodology guidance",
-      "jurisdiction": "N/A",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "SDLC selection - stable, low-change projects"
-    },
-    {
-      "id": "SDLC-GUIDE-SAFETY",
-      "type": "sdlc_guidance",
-      "title": "Safety-critical systems favor V-Model",
-      "text": "When a system requires strict verification and validation at every stage, particularly where failure has safety consequences, a V-Model approach is generally suitable because each development phase is paired with a corresponding testing phase.",
-      "source": "General software engineering methodology guidance",
-      "jurisdiction": "N/A",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "SDLC selection - safety-critical or high-verification projects"
-    },
-    {
-      "id": "SDLC-GUIDE-CHANGE",
-      "type": "sdlc_guidance",
-      "title": "Frequently changing requirements favor Agile",
-      "text": "When requirements are expected to evolve based on user feedback, and stakeholders are available for frequent iteration, an Agile approach is generally suitable because it allows incremental delivery and adaptation.",
-      "source": "General software engineering methodology guidance",
-      "jurisdiction": "N/A",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "SDLC selection - evolving, iterative projects"
-    },
-    {
-      "id": "SDLC-GUIDE-REGULATED",
-      "type": "sdlc_guidance",
-      "title": "High regulation with evolving requirements favors a hybrid approach",
-      "text": "When a project must satisfy significant regulatory or standards obligations but also expects its requirements to evolve, a hybrid approach combining Agile iteration with DevSecOps or V-Model style verification gates is generally suitable, balancing adaptability with rigorous compliance checkpoints.",
-      "source": "General software engineering methodology guidance",
-      "jurisdiction": "N/A",
-      "version": "1.0",
-      "effective_date": "2024-01-01",
-      "applicability": "SDLC selection - regulated and evolving projects"
-    }
+    {"id":"IEEE830-OUTLINE","type":"ieee830_template","title":"IEEE 830-1998 SRS outline and quality checklist","source":"IEEE Std 830-1998 outline summary","version":"1998","text":"Use a Software Requirements Specification with Section 1 Introduction: 1.1 Purpose, 1.2 Scope, 1.3 Definitions, Acronyms and Abbreviations, 1.4 References, 1.5 Overview. Section 2 Overall Description: 2.1 Product Perspective, 2.2 Product Functions, 2.3 User Characteristics and Roles, 2.4 Constraints, 2.5 Assumptions and Dependencies, 2.6 Apportioning of Requirements. Section 3 Specific Requirements: 3.1 External Interface Requirements including User Interfaces, Hardware Interfaces, Software Interfaces, Communications Interfaces; 3.2 Functional Requirements; 3.3 Performance Requirements; 3.4 Logical Database Requirements; 3.5 Design Constraints; 3.6 Software System Attributes including Reliability, Availability, Security, Maintainability, Portability. Include appendices and a Requirements Traceability Matrix (RTM). Quality checklist: each requirement is necessary, unambiguous, complete, singular, feasible, prioritized, verifiable/testable, traceable, and consistent. Label unspecified details as TBD; do not invent stakeholder facts or numeric targets."},
+    {"id":"QM-RECORDS","type":"quality_management","title":"Traceable and protected warehouse records","source":"Illustrative quality-management summary, not official standard text","version":"1.0","text":"Warehouse movement records may need identifiable timestamps, item and batch references, and protection from unauthorized alteration. Define audit access, retention duration and correction policy with the organization; do not assume a legally required period."},
+    {"id":"WH-GS1","type":"warehouse_domain","title":"GS1 identification, barcodes and RFID","source":"Warehouse domain guidance","version":"1.0","text":"Warehouse item identification may use GS1 identifiers and barcodes or RFID. Capture the applicable identifier type and serialization rules, item, lot/batch and serial identifiers, scan validation, duplicate handling, label quality, and traceable movement events. Confirm chosen GS1 standards, EPC/RFID scheme, hardware capabilities, and licensing with stakeholders; do not assume every item requires serialization."},
+    {"id":"WH-FIFO-FEFO","type":"warehouse_domain","title":"FIFO, FEFO, lot and expiry controls","source":"Warehouse domain guidance","version":"1.0","text":"Inventory may require lot/batch, received date, expiry date, location and quantity tracking. FIFO selects oldest eligible received stock; FEFO selects earliest-expiring eligible stock. Define exceptions, quarantine, partial picking, expired stock blocks, recalls and audit trail with warehouse owners."},
+    {"id":"WH-COLD","type":"warehouse_domain","title":"Cold-chain telemetry","source":"Warehouse domain guidance","version":"1.0","text":"Where temperature-controlled goods apply, specify sensor identity, calibrated measurement, sampling interval, acceptable range by product, alert thresholds, connectivity-loss behavior, event timestamps, escalation, evidence retention and corrective action. Thresholds and retention periods must be supplied by the responsible business or regulator."},
+    {"id":"WH-REORDER","type":"warehouse_domain","title":"Reorder point automation","source":"Warehouse domain guidance","version":"1.0","text":"Reorder automation can compare available or projected stock with item-specific reorder points and safety stock, account for reservations and lead time, propose or create replenishment actions, and prevent duplicate orders. Define approval authority, supplier lead-time source, units of measure and alert behavior."},
+    {"id":"WH-ERP-WMS","type":"warehouse_domain","title":"ERP and WMS interfaces","source":"Warehouse domain guidance","version":"1.0","text":"ERP/WMS integration requirements should identify systems, API or messaging protocol, master-data ownership, transaction semantics, authentication, error handling, retries, idempotency, reconciliation, rate limits, availability objectives and versioning. These are project-specific and should remain TBD until confirmed."},
+    {"id":"WH-RF-OFFLINE","type":"warehouse_domain","title":"Handheld RF scanner offline synchronization","source":"Warehouse domain guidance","version":"1.0","text":"Handheld RF workflows may need offline capture, durable local queueing, visible sync state, conflict resolution, duplicate prevention, ordering, retry/backoff and recovery after device restart. Define which operations are permitted offline and how concurrent inventory updates are reconciled."},
+    {"id":"WH-SAFETY","type":"warehouse_domain","title":"Warehouse safety and operational constraints","source":"Warehouse domain guidance","version":"1.0","text":"Warehouse software may interact with powered industrial trucks, conveyors, automated storage, or PLCs. Safety interlocks and emergency stops must remain under validated safety-rated controls; ordinary WMS software must not be treated as a safety controller. Identify applicable OSHA jurisdictional rules and relevant ISO standards with a qualified safety professional, and capture training, access, hazardous-area, ergonomics, and safe-workflow constraints without claiming compliance by default."},
+    {"id":"SDLC-AGILE-DEVSECOPS","type":"sdlc_profiles","title":"Agile-DevSecOps Hybrid","source":"General software engineering guidance","version":"1.0","ideal_triggers":["Evolving requirements", "Frequent warehouse-user feedback", "Continuous integration and security checks", "Incremental ERP/WMS integration"],"phases":["Discovery and risk/compliance baseline", "Prioritized backlog and architecture", "Short design-build-test iterations", "Automated security, integration and acceptance gates", "Staged deployment and telemetry", "Operational feedback and backlog refinement"],"advantages":["Adapts to evolving workflows", "Continuous security and integration feedback", "Frequent usable increments"],"disadvantages":["Needs sustained stakeholder availability and mature automation", "Documentation and validation can lag without enforced gates", "Integration complexity can destabilize releases"],"when_to_avoid":["Requirements and interfaces are frozen with little expected change", "No capacity for CI/CD or recurring operational ownership", "Safety-critical control software requires a separately mandated lifecycle"],"text":"Combines iterative Agile delivery with DevSecOps automation, security controls and release gates. Tailor verification rigor to warehouse hardware and operational risk."},
+    {"id":"SDLC-SCRUM","type":"sdlc_profiles","title":"Agile Scrum","source":"General software engineering guidance","version":"1.0","ideal_triggers":["Evolving user workflows", "Available product owner and warehouse stakeholders", "Need for frequent increments"],"phases":["Product vision and backlog", "Sprint planning", "Design/build/test sprint", "Review with users", "Retrospective and reprioritization", "Release and operational support"],"advantages":["Frequent feedback", "Visible progress", "Flexible reprioritization"],"disadvantages":["Requires stakeholder time", "Scope and delivery dates can shift", "Hardware and compliance work needs explicit cross-sprint planning"],"when_to_avoid":["Fixed scope and strict sequential approvals dominate", "Stakeholders cannot attend reviews", "High assurance evidence cannot be maintained within team practices"],"text":"Iterative Scrum can suit warehouse applications with accessible users and changing workflows; add explicit compliance, hardware and integration work to the backlog."},
+    {"id":"SDLC-VMODEL","type":"sdlc_profiles","title":"V-Model","source":"General software engineering guidance","version":"1.0","ideal_triggers":["Safety or regulatory assurance", "Hardware/PLC safety interlocks", "Stable requirements and formal verification"],"phases":["User and system requirements", "System and software architecture", "Detailed design", "Implementation", "Unit verification", "Integration verification", "System validation", "Operational acceptance"],"advantages":["Maps each specification level to verification", "Strong traceability and evidence", "Clear gates for safety-sensitive interfaces"],"disadvantages":["Change is costly after baselines", "Working software arrives later", "Documentation and verification effort is high"],"when_to_avoid":["Requirements are highly volatile", "Rapid discovery is the main need", "Assurance level does not justify the overhead"],"text":"Pairs specification and design phases with corresponding verification and validation. Appropriate for high-assurance warehouse integrations; a WMS should not replace certified safety controls."},
+    {"id":"SDLC-SPIRAL","type":"sdlc_profiles","title":"Spiral","source":"General software engineering guidance","version":"1.0","ideal_triggers":["High technical or integration uncertainty", "High project risk", "Need to prototype hardware or data flows"],"phases":["Set objectives and alternatives", "Identify and analyze risks", "Prototype or engineer the increment", "Validate with stakeholders", "Plan the next spiral"],"advantages":["Risk-driven", "Enables early prototyping", "Supports complex uncertain integrations"],"disadvantages":["Needs skilled risk management", "Can be expensive and difficult to estimate", "May add process overhead to small projects"],"when_to_avoid":["Small low-risk project", "Stable and well-understood requirements", "No expertise or budget for risk analysis"],"text":"Uses repeated risk-analysis cycles and prototypes; useful for uncertain automation, telemetry or ERP/WMS integrations."},
+    {"id":"SDLC-WATERFALL","type":"sdlc_profiles","title":"Waterfall","source":"General software engineering guidance","version":"1.0","ideal_triggers":["Stable and complete requirements", "Contractual fixed scope", "Sequential approval regime"],"phases":["Requirements baseline", "System design", "Implementation", "Integration and verification", "Acceptance", "Deployment and maintenance"],"advantages":["Clear phase gates and documentation", "Easier baseline and contract planning", "Works when change is limited"],"disadvantages":["Late feedback", "Changes cause rework", "Integration risks may surface late"],"when_to_avoid":["Warehouse users are still discovering workflows", "Hardware/API constraints are unknown", "Frequent incremental delivery is needed"],"text":"Sequential lifecycle suitable when scope and interfaces are stable and formal phase approvals are important."},
+    {"id":"SDLC-INCREMENTAL","type":"sdlc_profiles","title":"Incremental/Iterative","source":"General software engineering guidance","version":"1.0","ideal_triggers":["Need phased capability rollout", "Core requirements known but details evolve", "Modules can be independently validated"],"phases":["Define architecture and release increments", "Prioritize a usable core", "Design/build/test each increment", "Integrate and validate", "Deploy increment", "Refine subsequent increments"],"advantages":["Earlier business value", "Manageable releases", "Feedback and learning between increments"],"disadvantages":["Requires sound architecture", "Integration and regression effort grows", "Needs disciplined scope and data migration"],"when_to_avoid":["System cannot be divided safely", "Architecture or data ownership is unresolved", "A single certified release is mandated"],"text":"Delivers warehouse capabilities in validated increments while preserving an evolving overall specification."}
   ]
 }

@@ -1,130 +1,48 @@
-"""
-Agent 2: SDLC Identification Agent
-
-Evaluation task (ii): "Identify a suitable SDLC for the above specification."
-
-Phase 4 update: the ranking itself is no longer decided by the LLM.
-  1. LLM extracts structured project factors from the requirements
-     (a language-understanding task, so an LLM call still makes sense here).
-  2. A deterministic rules engine (sdlc_rules.score_sdlc_options) computes
-     the ranked options from those factors - no LLM involved, so the
-     ranking is auditable against explicit rules.
-  3. LLM explains the already-decided ranking in plain language. It does
-     not see this as an open decision - it's told the ranking is fixed and
-     asked only to justify it.
-"""
+"""Agent 2: evaluate the complete SRS with deterministic ranking and RAG profiles."""
 import json
-
 from ..llm_client import LLMClient
 from ..retrieval import KnowledgeBase
+from ..schemas import SDLCFactors, SDLCRecommendation
 from ..sdlc_rules import score_sdlc_options
-from ..schemas import Requirement, SDLCFactors, SDLCRecommendation
 
-FACTOR_SYSTEM_PROMPT = """You are an SDLC Factor Extraction agent, part of an agentic AI \
-system for automated software requirement gathering in the manufacturing sector.
-
-Given a list of software requirements, extract structured project characteristics.
-
-Respond with ONLY valid JSON, no extra commentary, in exactly this shape:
-{
-  "requirement_stability": "stable",
-  "regulatory_criticality": "low",
-  "complexity": "low",
-  "frequency_of_change": "low",
-  "safety_critical": false,
-  "notes": "one or two sentences explaining your reasoning, referencing specific requirement IDs"
-}
-
-requirement_stability must be one of: stable, moderate, volatile.
-regulatory_criticality, complexity, frequency_of_change must each be one of: low, moderate, high.
-Use "high" regulatory_criticality only when several requirements clearly require compliance \
-with an external standard, law, or audit obligation.
-Use safety_critical: true only when a failure could cause physical harm, not merely \
-inconvenience or data loss.
-"""
-
-JUSTIFICATION_SYSTEM_PROMPT = """You are an SDLC Justification agent, part of an agentic AI \
-system for automated software requirement gathering in the manufacturing sector.
-
-You will be given: the project's extracted factors, a ranked list of SDLC options that has \
-ALREADY been computed by a separate deterministic rules engine, and possibly relevant \
-SDLC-selection guidance excerpts. Your only job is to explain, in plain language, why this \
-ranking makes sense given the factors and requirements. You do NOT change the ranking or the \
-confidence scores - treat them as fixed facts to explain, not a decision to make.
-
-Respond with ONLY valid JSON, no extra commentary, in exactly this shape:
-{
-  "justification": "...",
-  "grounding_evidence": ["SDLC-GUIDE-CHANGE"]
-}
-
-"grounding_evidence" should only include guidance IDs that were actually given to you and that \
-your justification actually relies on. If none were given or none are relevant, use an empty list.
-"""
-
+FACTOR_PROMPT = """Extract project characteristics from this complete IEEE 830 SRS. Do not treat TBD as fact. Output JSON: requirement_stability (stable/moderate/volatile), regulatory_criticality (low/moderate/high), complexity (low/moderate/high), frequency_of_change (low/moderate/high), safety_critical (boolean), notes (cite SRS identifiers/sections). Safety-critical is true only if the described system itself controls safety functions or failure could physically harm people."""
 
 class SDLCAgent:
-    def __init__(self, llm_client: LLMClient | None = None, knowledge_base: KnowledgeBase | None = None):
-        self.llm = llm_client or LLMClient()
-        self.kb = knowledge_base
+    def __init__(self, llm_client=None, knowledge_base=None):
+        self.llm = llm_client or LLMClient(); self.kb = knowledge_base
 
-    def run(self, requirements: list[Requirement]) -> dict:
-        requirements_text = "\n".join(
-            f"{r.id} ({r.category}{'/' + r.subtype if r.subtype else ''}): {r.statement}"
-            for r in requirements
-        )
-
-        # Step 1: LLM extracts structured factors (language-understanding task)
-        factors_raw = self.llm.complete(FACTOR_SYSTEM_PROMPT, requirements_text)
-        factors_data = self._parse(factors_raw)
-        factors = SDLCFactors(
-            requirement_stability=factors_data["requirement_stability"],
-            regulatory_criticality=factors_data["regulatory_criticality"],
-            complexity=factors_data["complexity"],
-            frequency_of_change=factors_data["frequency_of_change"],
-            safety_critical=bool(factors_data["safety_critical"]),
-            notes=factors_data.get("notes", ""),
-        )
-
-        # Step 2: deterministic rules engine computes the ranking - no LLM call
-        ranked_options = score_sdlc_options(factors)
-
-        # Step 3: retrieve guidance, then LLM only explains the already-decided ranking
-        evidence = self.kb.retrieve(requirements_text, top_k=2, doc_type="sdlc_guidance") if self.kb else []
-        justification_prompt = self._build_justification_prompt(requirements_text, factors, ranked_options, evidence)
-        justification_raw = self.llm.complete(JUSTIFICATION_SYSTEM_PROMPT, justification_prompt)
-        justification_data = self._parse(justification_raw)
-
-        recommendation = SDLCRecommendation(
-            factors=factors,
-            ranked_options=ranked_options,
-            justification=justification_data["justification"],
-            grounding_evidence=justification_data.get("grounding_evidence", []),
-        )
-        return {"recommendation": recommendation, "evidence_used": evidence}
-
-    @staticmethod
-    def _build_justification_prompt(requirements_text, factors, ranked_options, evidence) -> str:
-        options_text = ", ".join(f"{o.name} ({o.confidence}%)" for o in ranked_options)
-        factors_text = (
-            f"stability={factors.requirement_stability}, regulatory_criticality={factors.regulatory_criticality}, "
-            f"complexity={factors.complexity}, frequency_of_change={factors.frequency_of_change}, "
-            f"safety_critical={factors.safety_critical}. Notes: {factors.notes}"
-        )
-        evidence_text = "\n\n".join(f"[{e['id']}] {e['title']}:\n{e['text']}" for e in evidence) or "none provided"
-        return (
-            f"Requirements:\n{requirements_text}\n\n"
-            f"Extracted factors: {factors_text}\n\n"
-            f"Already-computed ranking (do not change): {options_text}\n\n"
-            f"Relevant SDLC-selection guidance:\n{evidence_text}"
-        )
-
-    @staticmethod
-    def _parse(raw: str) -> dict:
+    def run(self, srs: dict) -> dict:
+        # The serialized complete SRS, including interface and uncertainty sections, is Agent 2's direct input.
+        srs_text = json.dumps(srs, ensure_ascii=False, indent=2) if isinstance(srs, dict) else str(srs)
         try:
-            return json.loads(raw)
-        except json.JSONDecodeError:
-            cleaned = raw.strip().strip("`")
-            if cleaned.lower().startswith("json"):
-                cleaned = cleaned[4:].strip()
-            return json.loads(cleaned)
+            f = json.loads(self.llm.complete(FACTOR_PROMPT, srs_text))
+        except (json.JSONDecodeError, TypeError):
+            f = {}
+        factors = SDLCFactors(
+            requirement_stability=f.get("requirement_stability", "moderate"),
+            regulatory_criticality=f.get("regulatory_criticality", "moderate"),
+            complexity=f.get("complexity", "moderate"),
+            frequency_of_change=f.get("frequency_of_change", "moderate"),
+            safety_critical=bool(f.get("safety_critical", False)), notes=f.get("notes", ""))
+        ranked = score_sdlc_options(factors)
+        evidence = self.kb.retrieve(srs_text, top_k=6, doc_type="sdlc_profiles", min_score=-1.0) if self.kb else []
+        profiles = {d["title"]: d for d in evidence}
+        top = ranked[0].name if ranked else "Incremental/Iterative"
+        profile = profiles.get(top)
+        if profile is None and profiles:
+            profile = next(iter(profiles.values()))
+        if profile is None:
+            profile = {"phases": [], "advantages": [], "disadvantages": [], "text": "No matching profile retrieved."}
+        reasons = [f"The deterministic rules rank {o.name} at {o.confidence}% fit." for o in ranked]
+        if factors.notes: reasons.append(f"SRS-based factor assessment: {factors.notes}")
+        reasons.append(f"Profile evidence: {profile.get('text', '')}")
+        alternatives = [{"name": o.name, "fit_percent": o.confidence, "why_lower": f"Ranked below {top} by the deterministic factor rules."} for o in ranked[1:]]
+        missing = list(srs.get("missing_information", [])) if isinstance(srs, dict) else []
+        for key, label in [("constraints", "hardware, regulatory, budget and schedule constraints"), ("external_interfaces", "interface protocols and integration ownership"), ("user_roles", "stakeholder availability and decision authority")]:
+            value = srs.get(key) if isinstance(srs, dict) else None
+            if not value or value == [] or value == {}: missing.append(f"Confirm {label}.")
+        recommendation = SDLCRecommendation(factors=factors, ranked_options=ranked,
+            justification=" ".join(reasons), phases=[{"phase": p, "activities": "Tailored to the SRS; validate scope and acceptance criteria with stakeholders.", "deliverable": "Approved phase output", "gate": "Stakeholder review"} for p in profile.get("phases", [])],
+            advantages=profile.get("advantages", []), disadvantages=[{"risk": x, "mitigation": "Track as a project risk and define a proportionate control."} for x in profile.get("disadvantages", [])],
+            alternatives=alternatives, missing_information=list(dict.fromkeys(missing)), grounding_evidence=[d["id"] for d in evidence])
+        return {"recommendation": recommendation, "evidence_used": evidence}
